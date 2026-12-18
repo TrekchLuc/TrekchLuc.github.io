@@ -318,7 +318,7 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 <div class="prose">
 
 <h2>Abstract</h2>
-<p>K-means assumes that averages and squared distances describe a cluster well. On right-skewed features with a long tail, a few extreme values dominate both, and the algorithm returns one giant cluster, a few mixed ones and a scatter of tiny ones. A shifted log transform, a classic remedy for skewed variables, fixes this. This note shows why: in log space, each k-means center is a shifted geometric mean, which extreme values barely move. Applied to user segmentation at TextMe, this approach produced clusters that stayed stable over time, which made it possible to study how users move between clusters. All numbers and charts below are illustrative.</p>
+<p>K-means assumes that averages and squared distances describe a cluster well. On right-skewed features with a long tail, a few extreme values dominate both, and the algorithm returns one giant cluster, a few mixed ones and a scatter of tiny ones. A log transform, a classic remedy for skewed variables, fixes this. This note shows why: in log space, each k-means center is a geometric mean, which extreme values barely move. Applied to user segmentation at TextMe, this approach produced clusters that stayed stable over time, which made it possible to study how users move between clusters. All numbers and charts below are illustrative.</p>
 
 <h2>1. The problem: right-skewed, long-tailed features</h2>
 <p>Many real-world features look like this: most observations sit near zero, and a handful are orders of magnitude larger. The distribution has a spike on the left and a long right tail.</p>
@@ -334,8 +334,8 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 </figure>
 
 <h2>2. The method: flatten the curve</h2>
-<p>The standard remedy for skewed variables is to transform them before modeling. The log is the classic choice, the λ = 0 case of the Box–Cox family, and it is the usual first step for skewed predictors in feature engineering. Each feature is compressed with a logarithm, shifted by a constant <i>c</i> so the argument is always positive:</p>
-<div class="eq"><math display="block"><mi>y</mi><mo>=</mo><mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi>c</mi><mo>)</mo></math></div>
+<p>The standard remedy for skewed variables is to transform them before modeling. The log is the classic choice, the λ = 0 case of the Box–Cox family, and it is the usual first step for skewed predictors in feature engineering. Each feature is compressed with a logarithm:</p>
+<div class="eq"><math display="block"><mi>y</mi><mo>=</mo><mi>ln</mi><mo>(</mo><mi>x</mi><mo>)</mo></math></div>
 <p>On a log scale, going from 1 to 10 is the same step as going from 100 to 1,000. Differences near zero matter; differences deep in the tail matter much less. Toggle the chart to see the effect on the same data:</p>
 <figure class="box">
 <div class="seg" role="group" aria-label="Choose scale"><button type="button" data-h="raw" aria-pressed="false">Raw values</button><button type="button" data-h="log" aria-pressed="true">After log transform</button></div>
@@ -345,21 +345,21 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 <p>Features are then standardized, a common step before clustering so that no variable dominates because of its scale. <strong>Order matters: log first, standardization second.</strong> Standardizing first would compute means and standard deviations dominated by the tail, and the problem would survive.</p>
 
 <div class="proof">
-<h3>3. Why it works: each center becomes a shifted geometric mean</h3>
+<h3>3. Why it works: each center becomes a geometric mean</h3>
 <p>Take one cluster of <i>n</i> observations and one feature.</p>
 <ol>
 <li><div><span>K-means puts the center at the average of the transformed values:</span>
-<math display="block"><msub><mi>μ</mi><mi>y</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>ln</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>c</mi><mo>)</mo></math></div></li>
+<math display="block"><msub><mi>μ</mi><mi>y</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>ln</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></math></div></li>
 <li><div><span>A sum of logs is the log of a product, and the factor 1/n becomes an exponent:</span>
-<math display="block"><msub><mi>μ</mi><mi>y</mi></msub><mo>=</mo><mi>ln</mi><mrow><mo>[</mo><msup><mrow><mo>(</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>c</mi><mo>)</mo><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>]</mo></mrow></math>
-<span>Inside the log sits the geometric mean of the shifted values.</span></div></li>
-<li><div><span>For interpretability, transform back: apply the exponential and remove the shift.</span>
-<div class="key"><math display="block"><mi>m</mi><mo>=</mo><msup><mi>e</mi><msub><mi>μ</mi><mi>y</mi></msub></msup><mo>−</mo><mi>c</mi><mo>=</mo><msup><mrow><mo>(</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>c</mi><mo>)</mo><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mi>c</mi></math>
+<math display="block"><msub><mi>μ</mi><mi>y</mi></msub><mo>=</mo><mi>ln</mi><mrow><mo>[</mo><msup><mrow><mo>(</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>]</mo></mrow></math>
+<span>Inside the log sits the geometric mean of the values.</span></div></li>
+<li><div><span>For interpretability, transform back: apply the exponential.</span>
+<div class="key"><math display="block"><mi>m</mi><mo>=</mo><msup><mi>e</mi><msub><mi>μ</mi><mi>y</mi></msub></msup><mo>=</mo><msup><mrow><mo>(</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup></math>
 <p>K-means in log space is k-means with geometric means instead of arithmetic means. I call it <strong>k-geometric means</strong> for short.</p></div></div></li>
 </ol>
 </div>
 
-<p>Why does this help? The geometric mean is never larger than the arithmetic mean, and an extreme value only enters through its n-th root, so it barely moves the center. Back to the ten observations with <i>c</i> = 1: the arithmetic mean was 100.9, the shifted geometric mean is (2⁹ × 1001)<sup>1/10</sup> − 1 ≈ <strong>2.7</strong>, a faithful picture of the typical value. Distances change too: points are now compared by <strong>ratios</strong>, not differences.</p>
+<p>Why does this help? The geometric mean is never larger than the arithmetic mean, and an extreme value only enters through its n-th root, so it barely moves the center. Back to the ten observations: the arithmetic mean was 100.9, the geometric mean is (1⁹ × 1000)<sup>1/10</sup> ≈ <strong>2.0</strong>, a faithful picture of the typical value. Distances change too: points are now compared by <strong>ratios</strong>, not differences.</p>
 
 <h2>4. Illustration</h2>
 <p>With the same k, the log version replaces one dominant cluster with several clusters of comparable size, each easier to interpret. Toggle between the two models:</p>
@@ -369,7 +369,7 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 <figcaption>Share of observations in each cluster, sorted by size (k = 6). Illustrative values.</figcaption>
 </figure>
 
-<h2>5. Application at TextMe: stability over time</h2>
+<h2>5. Application: stability over time</h2>
 <p>I applied this approach to segment TextMe's users. With standard k-means, the clusters were <strong>unstable</strong>: every rerun or new month reshuffled them, so no segment could be tracked or trusted. With k-geometric means, retrained on different periods, the model found the <strong>same clusters again</strong>.</p>
 
 <h2>6. Clusters over time</h2>
@@ -381,7 +381,7 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 </ul>
 
 <h2>7. Discussion</h2>
-<p>The log transform is not new, and that is the point: it is a well-documented fix for skewed variables. The useful part is the reading it gives of k-means. Clustering in log space means summarizing each cluster with a geometric mean, which is robust to extreme values and easy to explain once transformed back. Two practical notes: the shift <i>c</i> matters when many values are zero, and features that are not skewed do not need the transform.</p>
+<p>The log transform is not new, and that is the point: it is a well-documented fix for skewed variables. The useful part is the reading it gives of k-means. Clustering in log space means summarizing each cluster with a geometric mean, which is robust to extreme values and easy to explain once transformed back. One practical note: features that are not skewed do not need the transform.</p>
 
 <div class="endnav"><a class="back" href="#ab-test">← Previous: A/B test</a><a class="back" href="#projects">All projects →</a></div>
 </div>
@@ -412,18 +412,18 @@ document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>
 showBars('kg');
 
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-const sample=Array.from({length:4000},()=>{const u=rnd();return Math.max(0,Math.round(1.1*Math.pow(u/(1-u),1/0.55)-0.6))});
+const sample=Array.from({length:4000},()=>{const u=rnd();return Math.max(1,Math.round(1.1*Math.pow(u/(1-u),1/0.55)-0.6))});
 let hmode='log';
 const hist=document.getElementById('hist'),histRaw=document.getElementById('histRaw');
 const sup=['⁰','¹','²','³','⁴','⁵','⁶','⁷'];
 const drawHist=(el,mode)=>{const W=el.clientWidth;if(!W)return;const H=240,pl=8,pb=32,pt=10,nb=30;
-const vals=mode==='raw'?sample.map(v=>Math.min(v,2000)):sample.map(v=>Math.log(v+1));
+const vals=mode==='raw'?sample.map(v=>Math.min(v,2000)):sample.map(v=>Math.log(v));
 const mx=mode==='raw'?2000:Math.max(...vals);const cnt=new Array(nb).fill(0);vals.forEach(v=>cnt[Math.min(nb-1,Math.floor(v/mx*nb))]++);
 const cm=Math.max(...cnt),bw=(W-pl*2)/nb;
 let s=cnt.map((c,i)=>`<rect x="${pl+i*bw+1}" y="${pt+(H-pb-pt)*(1-c/cm)}" width="${Math.max(bw-2,1)}" height="${(H-pb-pt)*c/cm}" rx="2" fill="var(--acc)"/>`).join('');
 const ticks=mode==='raw'?[0,500,1000,1500,2000]:[0,1,2,3,4,5,6,7].filter(t=>t<=mx);
 s+=ticks.map(t=>{const x=pl+(t/mx)*(W-pl*2);return `<text x="${Math.min(Math.max(x,14),W-24)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--soft)">${mode==='raw'?(t===2000?'2000+':t):'e'+sup[t]}</text>`}).join('');
-s+=`<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/><text x="${W-pl}" y="${pt+14}" text-anchor="end" font-size="13" fill="var(--soft)">${mode==='raw'?'feature value':'ln(x + 1)'}</text>`;
+s+=`<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/><text x="${W-pl}" y="${pt+14}" text-anchor="end" font-size="13" fill="var(--soft)">${mode==='raw'?'feature value':'ln(x)'}</text>`;
 el.innerHTML=s};
 document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b));hmode=b.dataset.h;drawHist(hist,hmode)}));
 
