@@ -174,12 +174,22 @@ math[display=block]{margin:14px 0;overflow-x:auto;overflow-y:hidden;padding:4px 
 .bars .t i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .5s}
 .bars .r:first-child .t i{background:var(--hot)}
 .bars .r span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.bars.neg .r{grid-template-columns:128px minmax(0,1fr) 92px}
+.shot{padding:14px}
+.shot img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+.bars.neg .t i{background:var(--hot)}
+.bars.neg .r.base span:first-child{font-weight:600}
+.meta a{color:var(--acc);text-decoration:none;font-weight:500}
+.meta a:hover{text-decoration:underline}
+@media(max-width:560px){.bars.neg .r{grid-template-columns:96px minmax(0,1fr) 84px;font-size:12.5px}}
 svg text{font-family:Inter,sans-serif}
 .attach{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin:24px 0 0;font-family:Inter,sans-serif}
 .attach p{margin:0;font-size:15px;color:var(--soft)}
 .attach b{color:var(--ink);display:block;font:600 19px Spectral,Georgia,serif;margin-bottom:2px}
 .endnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px;margin-top:44px;font-family:Inter,sans-serif}
-@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card h3{font-size:23px}
+@media(max-width:1000px){.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.tldr div{grid-template-columns:minmax(0,1fr)}.prose{font-size:17px}section{padding:64px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -215,7 +225,7 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 
 <section id="projects"><div class="w">
 <h2>Core projects</h2>
-<p class="kicker">Two highlights among many projects. Click one to read the short story behind it.</p>
+<p class="kicker">Three highlights among many projects. Click one to read the short story behind it.</p>
 <div class="cards">
 <a class="card" href="#ab-test">
 <div class="body">
@@ -234,6 +244,15 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 <span class="go">Read the project <span>→</span></span>
 </div>
 <div class="pic"><svg class="mini" id="miniA" role="img" aria-label="Cluster sizes: one dominant cluster with k-means, balanced clusters with k-geometric means"></svg></div>
+</a>
+<a class="card" href="#fx-forecast">
+<div class="body">
+<span class="tag">Time series · ML &amp; deep learning</span>
+<h3>Can machine learning beat a random walk on USD/EUR?</h3>
+<p>Six ML and deep learning models against a naive baseline, five trading days ahead, with a leakage-free evaluation. The honest answer: no.</p>
+<span class="go">Read the project <span>→</span></span>
+</div>
+<div class="pic"><svg class="mini" id="miniC" role="img" aria-label="Every model has a higher error than the random walk"></svg></div>
 </a>
 </div>
 </div></section>
@@ -383,7 +402,55 @@ try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.
 <h2>7. Discussion</h2>
 <p>The log transform is not new, and that is the point: it is a well-documented fix for skewed variables. The useful part is the reading it gives of k-means. Clustering in log space means summarizing each cluster with a geometric mean, which is robust to extreme values and easy to explain once transformed back. One practical note: features that are not skewed do not need the transform.</p>
 
-<div class="endnav"><a class="back" href="#ab-test">← Previous: A/B test</a><a class="back" href="#projects">All projects →</a></div>
+<div class="endnav"><a class="back" href="#ab-test">← Previous: A/B test</a><a class="back" href="#fx-forecast">Next: forecasting →</a></div>
+</div>
+</article>
+
+<!-- ============ FX FORECASTING ============ -->
+<article class="page" id="p-fx-forecast">
+<header><div class="in">
+<a class="back" href="#projects">← All projects</a>
+<h1>Can machine learning beat a random walk on USD/EUR?</h1>
+<p class="dek">Four ML models and two recurrent networks against "tomorrow looks like today", five trading days ahead. A fair, leakage-free comparison, and an honest answer.</p>
+<div class="meta"><span>Personal project · 2025</span><span>Python · scikit-learn · XGBoost · PyTorch · pytest</span><span><a href="https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting-public" target="_blank" rel="noopener">Code on GitHub ↗</a></span></div>
+</div></header>
+<div class="tldr"><div>
+<p><b>7 models</b>a random walk, 4 ML models, an RNN and an LSTM</p>
+<p><b>0 winners</b>no model beats the random walk</p>
+<p><b>±1.3%</b>range of 80% of five-day moves</p>
+</div></div>
+<div class="prose">
+
+<h2>The question</h2>
+<p>Can machine learning and deep learning predict the USD/EUR exchange rate five trading days ahead better than a <strong>random walk</strong>, which simply says the rate in five days equals today's rate?</p>
+
+<h2>Data and setup</h2>
+<p>Ten years of daily USD/EUR closes (2015–2025, 2,559 trading days). Five-day moves are centred on zero and their direction looks random, but their size is stable: 80% stay within about ±1.3%.</p>
+<ul>
+<li><strong>Features:</strong> 19 backward-looking signals (lagged returns, momentum, volatility, distance to moving averages).</li>
+<li><strong>Models:</strong> linear regression, Elastic Net, random forest, XGBoost, and an RNN and LSTM in PyTorch.</li>
+<li><strong>Fair comparison:</strong> one chronological split (train 2015–2022, validation 2023, test 2024 to August 2025), the same test days for every model, and tuning on validation only. Leakage controls are covered by unit tests.</li>
+</ul>
+
+<h2>Results</h2>
+<p><strong>The random walk has the lowest error.</strong> The best models come within 1% of it, but none beats it, and a year-by-year check from 2019 to 2025 gives the same answer.</p>
+<figure class="box">
+<div class="bars neg" id="barsFX"></div>
+<figcaption>MAE of the five-day return compared with the random walk, test period January 2024 to August 2025. Negative means worse than the random walk.</figcaption>
+</figure>
+<p>Elastic Net, the best model on validation, removed every feature and predicts a constant. The recurrent networks overfit within a few epochs. Directional accuracy stays between 47% and 51%, a coin flip.</p>
+<p><strong>No model sees the big moves coming.</strong> In early March 2025, as US tariffs on Canada, Mexico and China took effect and Germany announced a large spending plan, the dollar lost 4.3% against the euro in five days. In early April, after the "Liberation Day" tariffs, it lost another 3.9%. Before both drops, every model predicted a move of about half a percent at most, and some even predicted a small rise. Those moves were driven by news, and past prices cannot contain news that has not happened yet.</p>
+<figure class="box shot">
+<img src="files/fx-predictions-feb-may-2025.png" width="1229" height="724" loading="lazy" alt="February to May 2025: the actual five-day variation drops to about −4% in early March and early April, while the predictions of the random walk, Elastic Net, random forest and RNN stay close to zero.">
+<figcaption>February to May 2025. Top: actual five-day variation (black) and model predictions. Bottom: the rate in five days, actual and predicted. The predicted lines stay flat while the actual rate falls twice.</figcaption>
+</figure>
+
+<h2>Why this is the expected answer</h2>
+<p>It is a well-known result in economics, the <strong>Meese–Rogoff puzzle</strong>: since 1983, exchange-rate models have rarely beaten a random walk out of sample. If one of my models had clearly won, the likely explanation would be a bug or a leak in my pipeline, not a flaw in one of the world's most liquid markets.</p>
+<p>The value of the project is elsewhere: a fair comparison against a strong baseline, no leakage, and an honest conclusion. Many "my LSTM predicts the market" projects fail on exactly these points.</p>
+<p><strong>Next steps:</strong> forecast the size of moves (volatility) rather than their direction, and add explanatory data such as interest-rate differentials between the ECB and the Fed.</p>
+
+<div class="endnav"><a class="back" href="#clustering">← Previous: clustering</a><a class="back" href="#projects">All projects →</a></div>
 </div>
 </article>
 
@@ -435,14 +502,24 @@ miniA.innerHTML=s;
 const B=[60,74,52],L=['Control','Variant A','Variant B'],bw2=(W-16)/3;
 miniB.innerHTML=B.map((v,i)=>{const h=(H-28)*v/74;return `<rect x="${i*(bw2+8)}" y="${H-22-h}" width="${bw2}" height="${h}" rx="4" fill="${i===1?'var(--acc)':'var(--soft)'}" fill-opacity="${i===1?1:.4}"/><text x="${i*(bw2+8)+bw2/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--soft)">${L[i]}</text>`}).join('')};
 
-const pages={clustering:'p-clustering','ab-test':'p-ab-test'};
-function redraw(){drawHist(hist,hmode);drawHist(histRaw,'raw');drawMinis()}
+// USD/EUR test results: MAE change vs random walk (%), from the project's metrics.csv.
+const FX=[['Random walk',0],['Elastic Net',-0.2],['RNN',-0.4],['LSTM',-0.8],['Random forest',-1.5],['Linear regression',-2.7],['XGBoost',-4.4]];
+document.getElementById('barsFX').innerHTML=FX.map(([n,v])=>`<div class="r${v?'':' base'}"><span>${n}</span><div class="t"><i style="width:${v?Math.abs(v)/4.4*100:0}%"></i></div><span>${v?'−'+Math.abs(v).toFixed(1)+'%':'baseline'}</span></div>`).join('');
+const miniC=document.getElementById('miniC');
+const drawMiniC=()=>{const W=miniC.clientWidth;if(!W)return;const H=130,top=10,bot=22,n=FX.length,g=8,bw=(W-g*(n-1))/n,zero=top;
+let s=`<line x1="0" x2="${W}" y1="${zero}" y2="${zero}" stroke="var(--soft)" stroke-opacity=".5"/>`;
+FX.forEach(([nm,v],i)=>{const h=Math.abs(v)/4.4*(H-top-bot);const x=i*(bw+g);s+=v?`<rect x="${x}" y="${zero}" width="${bw}" height="${h}" rx="4" fill="var(--hot)" fill-opacity="${.45+.55*Math.abs(v)/4.4}"/>`:`<rect x="${x}" y="${zero-3}" width="${bw}" height="6" rx="3" fill="var(--acc)"/>`});
+s+=`<text x="0" y="${H-4}" font-size="12" fill="var(--soft)">random walk</text><text x="${W}" y="${H-4}" text-anchor="end" font-size="12" fill="var(--soft)">error vs random walk</text>`;
+miniC.innerHTML=s};
+
+const pages={clustering:'p-clustering','ab-test':'p-ab-test','fx-forecast':'p-fx-forecast'};
+function redraw(){drawHist(hist,hmode);drawHist(histRaw,'raw');drawMinis();drawMiniC()}
 const route=()=>{const h=location.hash.slice(1);document.querySelectorAll('article.page').forEach(a=>a.classList.remove('on'));
 if(pages[h]){document.body.classList.add('read');document.getElementById(pages[h]).classList.add('on');window.scrollTo(0,0)}
 else{const was=document.body.classList.contains('read');document.body.classList.remove('read');if(was){const t=h&&document.getElementById(h);if(t)t.scrollIntoView();else window.scrollTo(0,0)}}
 redraw()};
 window.addEventListener('hashchange',route);
-const ro=new ResizeObserver(redraw);[hist,histRaw,miniA,miniB].forEach(e=>ro.observe(e));
+const ro=new ResizeObserver(redraw);[hist,histRaw,miniA,miniB,miniC].forEach(e=>ro.observe(e));
 route();
 }
 </script>

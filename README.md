@@ -13,3 +13,4 @@ The code and data behind these projects belong to TextMe and are confidential, s
 
 - `index.html`: the whole site (HTML, CSS and JavaScript in one file)
 - `files/Lucas-Ek-Resume.pdf`: resume
+- `files/fx-predictions-feb-may-2025.png`: chart from the USD/EUR forecasting project
